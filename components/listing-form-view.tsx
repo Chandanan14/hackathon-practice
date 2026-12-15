@@ -1,0 +1,20 @@
+'use client'
+
+import Link from 'next/link'
+import { useState } from 'react'
+import { ArrowLeft, ArrowRight, CalendarDays, CheckCircle2, MapPin, PackagePlus } from 'lucide-react'
+import { previewPantryService, type ListingDraft } from '@/lib/pantry-data'
+
+export function ListingFormView() {
+  const [feedback, setFeedback] = useState('')
+  const [published, setPublished] = useState(false)
+  const [draft, setDraft] = useState<ListingDraft>({ name: '', quantity: '', category: 'Produce', description: '', pickupWindow: '', location: '' })
+  const update = (key: keyof ListingDraft, value: string) => setDraft((current) => ({ ...current, [key]: value }))
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const result = await previewPantryService.createListing(draft)
+    setFeedback(result.message)
+    setPublished(result.success)
+  }
+  return <main className="page-width form-page"><Link href="/marketplace" className="auth-back"><ArrowLeft size={15} /> Back to marketplace</Link><div className="form-layout"><section className="form-intro"><span className="eyebrow">SHARE SOMETHING GOOD</span><h1>Put extra food in good hands.</h1><p>A clear, kind listing helps a neighbor pick it up and enjoy it in time.</p><div className="form-aside"><PackagePlus /><div><strong>Keep it simple</strong><p>Tell people what you have, how much, and when they can pick it up.</p></div></div><div className="form-aside"><CalendarDays /><div><strong>Food safety first</strong><p>Only share food that’s safe to eat and stored with care.</p></div></div></section><section className="listing-form-card"><div className="form-card-heading"><h2>New food listing</h2><span>All fields required</span></div><form className="listing-form" onSubmit={submit}><div className="field"><label htmlFor="food-name">What are you sharing?</label><input id="food-name" value={draft.name} onChange={(event) => update('name', event.target.value)} placeholder="e.g. Fresh garden tomatoes" minLength={2} maxLength={80} required /></div><div className="form-row"><div className="field"><label htmlFor="food-quantity">How much?</label><input id="food-quantity" value={draft.quantity} onChange={(event) => update('quantity', event.target.value)} placeholder="e.g. 2 kg" maxLength={40} required /></div><div className="field"><label htmlFor="food-category">Category</label><select id="food-category" value={draft.category} onChange={(event) => update('category', event.target.value)}><option>Produce</option><option>Bakery</option><option>Dairy alternatives</option><option>Pantry staples</option><option>Prepared food</option></select></div></div><div className="field"><label htmlFor="food-description">A few details</label><textarea id="food-description" value={draft.description} onChange={(event) => update('description', event.target.value)} placeholder="Anything a neighbor should know?" minLength={8} maxLength={300} rows={4} required /></div><div className="field"><label htmlFor="food-location">Pickup neighborhood or address</label><div className="input-with-icon"><MapPin size={17} /><input id="food-location" value={draft.location} onChange={(event) => update('location', event.target.value)} placeholder="e.g. Mission District" maxLength={120} required /></div></div><div className="field"><label htmlFor="pickup-window">Pickup window</label><select id="pickup-window" value={draft.pickupWindow} onChange={(event) => update('pickupWindow', event.target.value)} required><option value="">Choose a pickup window</option><option>Today, 10 am–1 pm</option><option>Today, 1–5 pm</option><option>Today, 5–8 pm</option><option>Tomorrow morning</option></select></div><p className="form-disclaimer">This preview does not publish or save listings. A backend listing service can be connected through the PantryService interface.</p><button className="button button-primary full-button" type="submit">{published ? 'Preview listing created' : 'Preview my listing'} <ArrowRight size={16} /></button>{feedback && <div className="form-feedback info" role="status"><CheckCircle2 size={17} />{feedback}</div>}</form></section></div></main>
+}
